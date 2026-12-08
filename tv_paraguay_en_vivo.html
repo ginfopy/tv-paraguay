@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Paraguay en Vivo — Directorio de Señales Oficiales</title>
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Configuración de Tailwind para modo oscuro y tipografía Inter -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Transiciones suaves para cambio de tema y tarjetas */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .channel-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .channel-card:hover {
+      transform: translateY(-4px);
+    }
+    /* Animación sutil de pulso para el indicador EN VIVO */
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
+    }
+    .live-dot {
+      animation: pulse-live 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-red-600 selection:text-white">
+
+  <!-- Barra superior de bandera tricolor decorativa -->
+  <div class="w-full h-1.5 flex">
+    <div class="w-1/3 bg-[#D52B1E]"></div>
+    <div class="w-1/3 bg-white dark:bg-slate-200"></div>
+    <div class="w-1/3 bg-[#0038A8]"></div>
+  </div>
+
+  <!-- Encabezado principal -->
+  <header class="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/75 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <!-- Identidad y título -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="flex-shrink-0 w-11 h-11 rounded-2xl bg-gradient-to-br from-[#D52B1E] via-[#1e293b] to-[#0038A8] p-0.5 shadow-md">
+            <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="15" rx="2.5" ry="2.5"></rect>
+                <polyline points="17 2 12 7 7 2"></polyline>
+                <polygon points="10 11 15 14.5 10 18 10 11" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                TV Paraguay en Vivo
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400 border border-red-200 dark:border-red-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-400 live-dot"></span>
+                Señales Oficiales
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              Directorio interactivo con accesos directos a las transmisiones oficiales por internet de canales paraguayos.
+            </p>
+          </div>
+        </div>
+
+        <!-- Botón de cambio de tema (Claro / Oscuro) -->
+        <div class="flex items-center self-end sm:self-center">
+          <button
+            id="themeToggle"
+            type="button"
+            aria-label="Cambiar tema de color"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <!-- Ícono Sol (visible en modo oscuro) -->
+            <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <!-- Ícono Luna (visible en modo claro) -->
+            <svg id="moonIcon" class="w-4 h-4 text-slate-700 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="themeLabel">Modo Claro</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    
+    <!-- Barra de controles: Filtros de categoría + Buscador en tiempo real -->
+    <section aria-label="Filtros y búsqueda de canales" class="mb-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <!-- Botones de filtro -->
+      <div id="categoryFilters" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar canales por categoría">
+        <button
+          type="button"
+          data-category="Todos"
+          class="filter-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-900 text-white dark:bg-white dark:text-slate-950 shadow-sm"
+        >
+          Todos <span class="ml-1 text-xs opacity-75" id="count-Todos">(11)</span>
+        </button>
+        <button
+          type="button"
+          data-category="Aire Nacional"
+          class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800"
+        >
+          Aire Nacional <span class="ml-1 text-xs opacity-75" id="count-Aire Nacional">(5)</span>
+        </button>
+        <button
+          type="button"
+          data-category="Noticias y Cable"
+          class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800"
+        >
+          Noticias y Cable <span class="ml-1 text-xs opacity-75" id="count-Noticias y Cable">(6)</span>
+        </button>
+      </div>
+
+      <!-- Buscador rápido en tiempo real -->
+      <div class="relative w-full md:w-80 lg:w-96">
+        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+          <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Buscar por canal o temática (ej. deportes, 24 horas)..."
+          aria-label="Buscar canales por nombre o temática"
+          class="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          aria-label="Limpiar búsqueda"
+          class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Estado de resultados -->
+    <div class="mb-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <p id="resultsStatus">Mostrando 11 señales disponibles</p>
+    </div>
+
+    <!-- Cuadrícula de tarjetas de canales -->
+    <section
+      id="channelsGrid"
+      aria-label="Listado de canales de televisión"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+    >
+      <!-- Las tarjetas se renderizan dinámicamente mediante JavaScript -->
+    </section>
+
+    <!-- Mensaje cuando no hay coincidencias en la búsqueda -->
+    <div id="emptyState" class="hidden py-16 px-4 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40">
+      <div class="mx-auto w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3 text-slate-400">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <h2 class="text-base font-semibold text-slate-900 dark:text-white">No se encontraron canales</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+        No hay señales que coincidan con tu búsqueda actual. Probá con otro nombre, número de canal o palabra clave.
+      </p>
+      <button
+        id="resetFiltersBtn"
+        type="button"
+        class="mt-4 inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition"
+      >
+        Restablecer filtros
+      </button>
+    </div>
+  </main>
+
+  <!-- Pie de página con nota técnica -->
+  <footer class="border-t border-slate-200 dark:border-slate-800/90 bg-white dark:bg-slate-900/60 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-2.5 max-w-3xl">
+          <svg class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            <strong class="font-semibold text-slate-800 dark:text-slate-200">Nota técnica sobre disponibilidad:</strong> Todos los enlaces dirigen exclusivamente a los portales web y canales oficiales de cada emisora. Durante transmisiones deportivas internacionales con derechos exclusivos (torneos continentales, copas o eliminatorias), la señal digital puede presentar restricciones geográficas fuera de Paraguay o sustituirse temporalmente por programación alternativa.
+          </p>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-500 md:text-right flex-shrink-0">
+          <p class="font-medium text-slate-700 dark:text-slate-300">TV Paraguay en Vivo</p>
+          <p>Directorio de acceso directo</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lógica de datos, logotipos SVG y renderizado interactivo -->
+  <script>
+    /**
+     * Base de datos oficial de los 11 canales paraguayos con sus logotipos SVG estilizados,
+     * colores institucionales, categoría, descripción y enlaces oficiales.
+     */
+    const CHANNELS = [
+      {
+        id: 'telefuturo',
+        name: 'Telefuturo (Canal 4)',
+        badge: 'CANAL 4',
+        category: 'Aire Nacional',
+        description: 'Noticias, entretenimiento y ficción nacional',
+        webUrl: 'https://www.telefuturo.com.py/envivo',
+        youtubeUrl: null,
+        bannerBg: 'linear-gradient(135deg, #07193D 0%, #0F2C67 65%, #C8102E 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo Telefuturo Canal 4">
+            <defs>
+              <linearGradient id="tf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1E40AF"/>
+                <stop offset="100%" stop-color="#0A1931"/>
+              </linearGradient>
+            </defs>
+            <!-- Esfera estilizada característica -->
+            <circle cx="52" cy="45" r="26" fill="url(#tf-grad)" stroke="#FFFFFF" stroke-width="2.5"/>
+            <path d="M28 45 C38 30, 66 30, 76 45" fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+            <path d="M31 53 C42 42, 62 42, 73 53" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="52" y="49" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="18">4</text>
+            <!-- Tipografía Telefuturo -->
+            <text x="90" y="43" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="18" letter-spacing="-0.5">TELE</text>
+            <text x="90" y="61" fill="#FCA5A5" font-family="Inter, sans-serif" font-weight="700" font-size="15" letter-spacing="0.5">FUTURO</text>
+          </svg>
+        `
+      },
+      {
+        id: 'snt',
+        name: 'SNT (Canal 9)',
+        badge: 'CANAL 9',
+        category: 'Aire Nacional',
+        description: 'Noticias, deportes y variedades',
+        webUrl: 'https://www.snt.com.py/',
+        youtubeUrl: null,
+        bannerBg: 'linear-gradient(135deg, #003399 0%, #0055CC 55%, #D52B1E 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo SNT Canal 9">
+            <!-- Óvalo emblema SNT -->
+            <rect x="26" y="20" width="168" height="50" rx="25" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="56" cy="45" r="18" fill="#D52B1E" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="56" y="51" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="19">9</text>
+            <text x="86" y="53" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="28" letter-spacing="2">SNT</text>
+            <rect x="155" y="32" width="6" height="26" rx="3" fill="#D52B1E"/>
+            <rect x="164" y="32" width="6" height="26" rx="3" fill="#FFFFFF"/>
+            <rect x="173" y="32" width="6" height="26" rx="3" fill="#3B82F6"/>
+          </svg>
+        `
+      },
+      {
+        id: 'trece',
+        name: 'Trece (Canal 13)',
+        badge: 'CANAL 13',
+        category: 'Aire Nacional',
+        description: 'Noticias, actualidad y variedades',
+        webUrl: 'https://www.trece.com.py/',
+        youtubeUrl: 'https://www.youtube.com/@Trecepy/streams',
+        bannerBg: 'linear-gradient(135deg, #991B1B 0%, #DC2626 60%, #7F1D1D 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo Trece Canal 13">
+            <!-- Isotipo geométrico Trece -->
+            <rect x="30" y="21" width="48" height="48" rx="12" fill="#FFFFFF"/>
+            <text x="54" y="53" text-anchor="middle" fill="#DC2626" font-family="Inter, sans-serif" font-weight="900" font-size="24" letter-spacing="-1">13</text>
+            <text x="90" y="52" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="25" letter-spacing="1.5">TRECE</text>
+            <line x1="90" y1="60" x2="180" y2="60" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7"/>
+          </svg>
+        `
+      },
+      {
+        id: 'latele',
+        name: 'Latele (Canal 11)',
+        badge: 'CANAL 11',
+        category: 'Aire Nacional',
+        description: 'Entretenimiento, ficción e información',
+        webUrl: 'https://www.latele.com.py/en-vivo',
+        youtubeUrl: null,
+        bannerBg: 'linear-gradient(135deg, #EA580C 0%, #F97316 50%, #DC2626 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo Latele Canal 11">
+            <!-- Burbuja dinámica naranja/rojo -->
+            <rect x="28" y="20" width="164" height="50" rx="16" fill="#FFFFFF"/>
+            <circle cx="56" cy="45" r="16" fill="#F97316"/>
+            <text x="56" y="50" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="15">11</text>
+            <text x="80" y="53" fill="#EA580C" font-family="Inter, sans-serif" font-weight="800" font-size="24" letter-spacing="-0.5">latele</text>
+            <circle cx="164" cy="36" r="4" fill="#DC2626"/>
+          </svg>
+        `
+      },
+      {
+        id: 'paraguaytv',
+        name: 'Paraguay TV',
+        badge: 'TV PÚBLICA',
+        category: 'Aire Nacional',
+        description: 'Televisión pública y programación estatal',
+        webUrl: 'https://www.paraguaytv.gov.py/',
+        youtubeUrl: null,
+        bannerBg: 'linear-gradient(135deg, #B91C1C 0%, #1E293B 50%, #1D4ED8 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo Paraguay TV">
+            <!-- Cinta tricolor paraguaya -->
+            <rect x="26" y="25" width="10" height="40" rx="3" fill="#D52B1E"/>
+            <rect x="39" y="25" width="10" height="40" rx="3" fill="#FFFFFF"/>
+            <rect x="52" y="25" width="10" height="40" rx="3" fill="#0038A8"/>
+            <text x="74" y="43" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="18" letter-spacing="0.5">PARAGUAY</text>
+            <rect x="74" y="50" width="38" height="18" rx="4" fill="#FFFFFF"/>
+            <text x="93" y="63" text-anchor="middle" fill="#0038A8" font-family="Inter, sans-serif" font-weight="900" font-size="13">TV</text>
+          </svg>
+        `
+      },
+      {
+        id: 'abctv',
+        name: 'ABC TV',
+        badge: 'NOTICIAS',
+        category: 'Noticias y Cable',
+        description: 'Noticias, análisis y actualidad',
+        webUrl: 'https://www.abc.com.py/tv/',
+        youtubeUrl: null,
+        bannerBg: 'linear-gradient(135deg, #09090B 0%, #18181B 65%, #CA8A04 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo ABC TV">
+            <!-- Emblema amarillo/dorado y negro -->
+            <rect x="32" y="22" width="96" height="46" rx="8" fill="#FACC15"/>
+            <text x="80" y="53" text-anchor="middle" fill="#09090B" font-family="Inter, sans-serif" font-weight="900" font-size="27" letter-spacing="-1">ABC</text>
+            <rect x="134" y="22" width="54" height="46" rx="8" fill="#18181B" stroke="#FACC15" stroke-width="2.5"/>
+            <text x="161" y="53" text-anchor="middle" fill="#FACC15" font-family="Inter, sans-serif" font-weight="800" font-size="22">TV</text>
+          </svg>
+        `
+      },
+      {
+        id: 'npy',
+        name: 'NPY (Noticias Paraguay)',
+        badge: '24 HORAS',
+        category: 'Noticias y Cable',
+        description: 'Noticias las 24 horas',
+        webUrl: 'https://www.npy.com.py/en-vivo',
+        youtubeUrl: 'https://www.youtube.com/c/NPYoficial/streams',
+        bannerBg: 'linear-gradient(135deg, #0A1128 0%, #1E293B 50%, #DC2626 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo NPY Noticias Paraguay">
+            <rect x="34" y="20" width="152" height="50" rx="10" fill="#0F172A" stroke="#EF4444" stroke-width="2.5"/>
+            <rect x="42" y="27" width="84" height="36" rx="6" fill="#DC2626"/>
+            <text x="84" y="53" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="25" letter-spacing="1">NPY</text>
+            <text x="155" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="700" font-size="10">NOTICIAS</text>
+            <text x="155" y="55" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-weight="700" font-size="9.5">PARAGUAY</text>
+          </svg>
+        `
+      },
+      {
+        id: 'c9n',
+        name: 'C9N',
+        badge: 'NOTICIAS',
+        category: 'Noticias y Cable',
+        description: 'Noticias nacionales e internacionales',
+        webUrl: 'https://www.c9n.com.py/envivo/',
+        youtubeUrl: null,
+        bannerBg: 'linear-gradient(135deg, #0C4A6E 0%, #0284C7 55%, #06B6D4 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo C9N">
+            <!-- Globo cobalto y cian -->
+            <circle cx="62" cy="45" r="24" fill="#FFFFFF" fill-opacity="0.15" stroke="#67E8F9" stroke-width="2.5"/>
+            <ellipse cx="62" cy="45" rx="11" ry="24" fill="none" stroke="#67E8F9" stroke-width="1.5"/>
+            <line x1="38" y1="45" x2="86" y2="45" stroke="#67E8F9" stroke-width="1.5"/>
+            <text x="136" y="54" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="31" letter-spacing="1">C9N</text>
+          </svg>
+        `
+      },
+      {
+        id: 'unicanal',
+        name: 'Unicanal',
+        badge: 'CABLE / TDT',
+        category: 'Noticias y Cable',
+        description: 'Noticias, deportes y entretenimiento',
+        webUrl: 'https://unicanal.com.py',
+        youtubeUrl: 'https://www.youtube.com/@unicanalpy',
+        bannerBg: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #3B82F6 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo Unicanal">
+            <!-- Monograma U azul eléctrico -->
+            <rect x="26" y="23" width="44" height="44" rx="12" fill="#FFFFFF"/>
+            <path d="M39 33 V47 C39 53, 57 53, 57 47 V33" fill="none" stroke="#1D4ED8" stroke-width="5.5" stroke-linecap="round"/>
+            <text x="80" y="51" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="20" letter-spacing="0.5">UNICANAL</text>
+          </svg>
+        `
+      },
+      {
+        id: 'gen',
+        name: 'GEN',
+        badge: 'MULTIMEDIA',
+        category: 'Noticias y Cable',
+        description: 'Noticias, deportes y análisis',
+        webUrl: 'https://gen.com.py',
+        youtubeUrl: 'https://www.youtube.com/@SomosGEN',
+        bannerBg: 'linear-gradient(135deg, #09090B 0%, #18181B 65%, #365314 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo GEN">
+            <!-- Estética oscura con acento verde neón/lima -->
+            <rect x="44" y="20" width="132" height="50" rx="12" fill="#09090B" stroke="#A3E635" stroke-width="2.5"/>
+            <polygon points="62,33 74,45 62,57" fill="#A3E635"/>
+            <text x="122" y="54" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="28" letter-spacing="2">GEN</text>
+          </svg>
+        `
+      },
+      {
+        id: 'rcctv',
+        name: 'RCC TV',
+        badge: 'CHACO / REGIONAL',
+        category: 'Noticias y Cable',
+        description: 'Programación regional del Chaco y valores cristianos',
+        webUrl: 'https://rcc.com.py/tv-envivo/',
+        youtubeUrl: null,
+        bannerBg: 'linear-gradient(135deg, #065F46 0%, #15803D 55%, #1D4ED8 100%)',
+        logoSvg: `
+          <svg viewBox="0 0 220 90" class="w-full h-full max-h-20" role="img" aria-label="Logo RCC TV">
+            <!-- Emblema verde institucional y azul -->
+            <circle cx="54" cy="45" r="22" fill="#FFFFFF"/>
+            <path d="M42 48 Q54 32 66 48" fill="none" stroke="#15803D" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="54" cy="37" r="3.5" fill="#1D4ED8"/>
+            <text x="86" y="52" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="24" letter-spacing="1">RCC</text>
+            <rect x="148" y="31" width="38" height="26" rx="6" fill="#FFFFFF"/>
+            <text x="167" y="49" text-anchor="middle" fill="#15803D" font-family="Inter, sans-serif" font-weight="900" font-size="14">TV</text>
+          </svg>
+        `
+      }
+    ];
+
+    // Estado de la aplicación
+    let activeCategory = 'Todos';
+    let searchQuery = '';
+
+    // Referencias al DOM
+    const channelsGrid = document.getElementById('channelsGrid');
+    const emptyState = document.getElementById('emptyState');
+    const resultsStatus = document.getElementById('resultsStatus');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+
+    /**
+     * Genera el HTML de una tarjeta individual de canal.
+     */
+    function createChannelCard(channel) {
+      const categoryBadgeClasses =
+        channel.category === 'Aire Nacional'
+          ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30';
+
+      const youtubeButtonHtml = channel.youtubeUrl
+        ? `
+          <a
+            href="${channel.youtubeUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 active:bg-red-800 text-white shadow-sm transition focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+          >
+            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>Ver en YouTube</span>
+          </a>
+        `
+        : '';
+
+      return `
+        <article class="channel-card flex flex-col justify-between rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-slate-300 dark:hover:border-slate-700">
+          <div>
+            <!-- Cabecera visual con el logotipo SVG y distintivo -->
+            <div class="relative h-32 px-5 py-4 flex items-center justify-center overflow-hidden" style="background: ${channel.bannerBg};">
+              <!-- Trama sutil de fondo -->
+              <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 14px 14px;"></div>
+              
+              <!-- Distintivo superior derecho -->
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-black/45 text-white backdrop-blur-sm border border-white/15">
+                ${channel.badge}
+              </span>
+
+              <!-- Indicador En Vivo superior izquierdo -->
+              <span class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/45 text-white backdrop-blur-sm border border-white/15">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span>
+                EN VIVO
+              </span>
+
+              <!-- Logotipo vectorial del canal -->
+              <div class="relative z-10 w-full flex items-center justify-center pt-2">
+                ${channel.logoSvg}
+              </div>
+            </div>
+
+            <!-- Cuerpo de información -->
+            <div class="p-5 pb-3">
+              <div class="mb-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${categoryBadgeClasses}">
+                  ${channel.category}
+                </span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                ${channel.name}
+              </h2>
+              <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                ${channel.description}
+              </p>
+            </div>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="p-5 pt-3 flex flex-col gap-2.5">
+            <a
+              href="${channel.webUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-950 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+            >
+              <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>Ver en Web Oficial</span>
+              <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+            ${youtubeButtonHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * Normaliza texto eliminando tildes/diacríticos para búsquedas flexibles.
+     */
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    /**
+     * Filtra y renderiza la cuadrícula de canales según categoría y búsqueda.
+     */
+    function renderChannels() {
+      const normalizedQuery = normalizeText(searchQuery.trim());
+
+      const filtered = CHANNELS.filter((channel) => {
+        const matchesCategory =
+          activeCategory === 'Todos' || channel.category === activeCategory;
+
+        if (!matchesCategory) return false;
+        if (!normalizedQuery) return true;
+
+        const searchableContent = normalizeText(
+          `${channel.name} ${channel.badge} ${channel.category} ${channel.description}`
+        );
+        return searchableContent.includes(normalizedQuery);
+      });
+
+      // Actualizar contador de resultados
+      const total = filtered.length;
+      if (total === 1) {
+        resultsStatus.textContent = 'Mostrando 1 señal disponible';
+      } else {
+        resultsStatus.textContent = `Mostrando ${total} señales disponibles`;
+      }
+
+      // Mostrar cuadrícula o estado vacío
+      if (total === 0) {
+        channelsGrid.innerHTML = '';
+        channelsGrid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        channelsGrid.classList.remove('hidden');
+        channelsGrid.innerHTML = filtered.map(createChannelCard).join('');
+      }
+    }
+
+    /**
+     * Actualiza los estilos visuales de los botones de filtro de categoría.
+     */
+    function updateFilterButtons() {
+      filterButtons.forEach((btn) => {
+        const isSelected = btn.dataset.category === activeCategory;
+        if (isSelected) {
+          btn.className =
+            'filter-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-900 text-white dark:bg-white dark:text-slate-950 shadow-sm';
+        } else {
+          btn.className =
+            'filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800';
+        }
+      });
+    }
+
+    // Eventos de filtros por categoría
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.category;
+        updateFilterButtons();
+        renderChannels();
+      });
+    });
+
+    // Eventos del buscador en tiempo real
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderChannels();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchInput.focus();
+      renderChannels();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      activeCategory = 'Todos';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      updateFilterButtons();
+      renderChannels();
+    });
+
+    // Gestión de tema oscuro / claro
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      themeLabel.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      updateThemeUI();
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      updateThemeUI();
+      renderChannels();
+    });
+  </script>
+</body>
+</html>
